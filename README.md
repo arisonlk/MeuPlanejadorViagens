@@ -46,20 +46,34 @@ Depois acesse `http://127.0.0.1:8130/index.html`. Não é necessário PHP, Node,
 2. Em **Settings → Pages**, escolha **Deploy from a branch**, a branch principal e a pasta **/ (root)**.
 3. Acesse `https://<usuario>.github.io/<nome-do-repositorio>/`.
 
-Os caminhos internos são relativos, então funcionam tanto na raiz de um domínio quanto em um subdiretório do GitHub Pages. O arquivo `.nojekyll` evita processamento Jekyll.
+Os caminhos internos são relativos, então funcionam tanto na raiz de um domínio quanto em um subdiretório do GitHub Pages. O arquivo `.nojekyll` evita processamento Jekyll. O site também funciona em HTTPS na Vercel.
+
+## Instalação como aplicativo (PWA)
+
+O projeto possui `manifest.webmanifest`, ícones em `icons/` e `service-worker.js`. No Chrome Android, ao acessar o site por HTTPS, o botão discreto **Instalar aplicativo** aparece quando o navegador oferece a instalação. Ele desaparece após a instalação.
+
+O service worker salva apenas os arquivos locais do aplicativo. Mapas, busca de endereços e cálculo de rotas continuam dependendo de internet. Sem conexão, a estrutura básica da página é aberta com uma mensagem explicativa; os últimos dados de combustível permanecem no `LocalStorage` do navegador.
 
 ## Estrutura
 
 ```
 index.html
+manifest.webmanifest
+service-worker.js
 README.md
 .nojekyll
 .gitignore
 css/
   style.css
+icons/
+  icon-192.png
+  icon-512.png
+  apple-touch-icon.png
+  favicon-32.png
 js/
   app.js
   mapa.js
   combustivel.js
   velocidade.js
+  pwa.js
 ```

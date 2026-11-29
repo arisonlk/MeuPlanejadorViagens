@@ -976,3 +976,36 @@ input {
         grid-template-columns: 60px minmax(0, 1fr) 78px;
     }
 }
+
+/* Instalação PWA — botão discreto, exibido apenas quando o navegador permite */
+.botao-instalar-pwa {
+    position: fixed;
+    right: 18px;
+    bottom: 18px;
+    z-index: 1200;
+    padding: 9px 15px;
+    border: 1px solid var(--cor-borda);
+    border-radius: 999px;
+    background: rgba(255, 255, 255, 0.96);
+    color: var(--cor-primaria-escura);
+    font: inherit;
+    font-size: 12px;
+    font-weight: 700;
+    box-shadow: 0 8px 24px rgba(16, 45, 75, 0.16);
+    cursor: pointer;
+    backdrop-filter: blur(6px);
+}
+
+.botao-instalar-pwa:hover:not(:disabled) {
+    background: #ffffff;
+    border-color: var(--cor-primaria-clara);
+}
+
+@media (max-width: 760px) {
+    .botao-instalar-pwa {
+        right: 12px;
+        bottom: 12px;
+        padding: 8px 13px;
+        font-size: 11px;
+    }
+}
