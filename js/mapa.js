@@ -21,6 +21,7 @@
     const TEMPO_LIMITE_MS = 15000;
     const CENTRO_BRASIL = [-14.2, -51.9];
     const ZOOM_INICIAL = 4;
+    const TEXTO_BOTAO = 'Mapear \u2192';
 
     document.addEventListener('DOMContentLoaded', function () {
         const elementos = {
@@ -31,8 +32,8 @@
                 origem: document.getElementById('sugestoes-origem'),
                 destino: document.getElementById('sugestoes-destino')
             },
-            botaoCalcular: document.getElementById('botao-calcular-rota'),
-            botaoLimpar: document.getElementById('botao-limpar-rota'),
+            formulario: document.getElementById('formulario-rota'),
+            botaoMapear: document.getElementById('botao-mapar'),
             botaoInverter: document.getElementById('botao-inverter'),
             aviso: document.getElementById('aviso-rota'),
             resultados: document.getElementById('resultados-rota'),
@@ -450,8 +451,8 @@
             const url = OSRM_URL + origem.lon + ',' + origem.lat + ';' + destino.lon + ',' + destino.lat +
                 '?overview=full&geometries=geojson&steps=false&alternatives=false';
 
-            elementos.botaoCalcular.disabled = true;
-            elementos.botaoCalcular.textContent = 'Calculando...';
+            elementos.botaoMapear.disabled = true;
+            elementos.botaoMapear.textContent = 'Mapeando...';
             definirAviso('Calculando a rota...', 'info');
 
             function falha(mensagem) {
@@ -500,8 +501,8 @@
                 }
             } finally {
                 if (controladorRota === controladorLocal) {
-                    elementos.botaoCalcular.disabled = false;
-                    elementos.botaoCalcular.textContent = 'Calcular rota';
+                    elementos.botaoMapear.disabled = false;
+                    elementos.botaoMapear.textContent = TEXTO_BOTAO;
                     controladorRota = null;
                 }
             }
@@ -533,26 +534,6 @@
             else definirAviso('Origem e destino invertidos. Selecione os locais nas sugestões para calcular.', 'info');
         }
 
-        function limpar() {
-            if (controladorRota) controladorRota.abort();
-            Object.keys(controladoresBusca).forEach(function (tipo) {
-                if (controladoresBusca[tipo]) controladoresBusca[tipo].abort();
-                if (timers[tipo]) clearTimeout(timers[tipo]);
-            });
-
-            Object.keys(entradas).forEach(function (tipo) {
-                entradas[tipo].value = '';
-                selecoes[tipo] = null;
-                fecharSugestoes(tipo);
-                if (marcadores[tipo] && mapa) mapa.removeLayer(marcadores[tipo]);
-                marcadores[tipo] = null;
-            });
-
-            invalidarRota();
-            limparAviso();
-            if (mapa) mapa.setView(CENTRO_BRASIL, ZOOM_INICIAL);
-        }
-
         Object.keys(entradas).forEach(function (tipo) {
             const entrada = entradas[tipo];
             entrada.addEventListener('input', function () { aoDigitar(tipo); });
@@ -568,8 +549,12 @@
             });
         });
 
-        if (elementos.botaoCalcular) elementos.botaoCalcular.addEventListener('click', calcularRota);
-        if (elementos.botaoLimpar) elementos.botaoLimpar.addEventListener('click', limpar);
+        if (elementos.formulario) {
+            elementos.formulario.addEventListener('submit', function (evento) {
+                evento.preventDefault();
+                calcularRota();
+            });
+        }
         if (elementos.botaoInverter) elementos.botaoInverter.addEventListener('click', inverter);
 
         /* API somente leitura para módulos que precisam do mesmo mapa, sem nova instância. */

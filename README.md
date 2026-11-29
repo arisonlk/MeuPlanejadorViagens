@@ -1,52 +1,52 @@
 # Meu Planejador de Viagens
 
-Aplicação web estática, em português, para planejar viagens de carro, calcular custos e organizar a programação. Todo o processamento acontece no navegador: não há backend, banco de dados, login nem serviço pago.
+Aplicação web estática, em português, para calcular uma rota e estimar o custo de combustível. Tudo acontece no navegador: não há backend, login, banco de dados nem serviço pago.
 
-## Funcionalidades
+## Tela principal
 
-O site possui oito módulos, acessíveis pelo menu lateral:
+A tela principal possui apenas:
 
-1. **Início** — visão geral e atalhos.
-2. **Mapa e Rotas** — origem, destino e paradas com Leaflet/OpenStreetMap; busca de coordenadas e cálculo de rota.
-3. **Combustível** — consumo urbano/rodoviário/misto, litros, preço por litro, custo total e custo por km.
-4. **Tempo e Velocidade** — comparação de duração para 80, 120 e 140 km/h.
-5. **Pedágios e Despesas** — cadastro de pedágios e outras despesas por categoria.
-6. **Resumo Financeiro** — consolidação dos custos, custo por km e valor por viajante.
-7. **Histórico de Viagens** — salvamento local de viagens, detalhes e exportação em PDF.
-8. **Painel da Viagem** — orçamento, custo realizado, saldo, percentual utilizado, lançamentos, categorias, atividades, cidades, gráficos, programação e exportação em PDF.
+- **Origem** e **Destino**, com busca de localidades;
+- botão **↑↓** para inverter a rota (a rota é recalculada automaticamente);
+- **Preço do combustível (R$/litro)**;
+- **Consumo do veículo (km/l)**;
+- botão **Mapear →**.
 
-Os cálculos aprovados nas etapas anteriores foram preservados. O custo do Painel da Viagem parte do resumo financeiro; registros importados são exibidos como visualização e não são somados uma segunda vez.
+Ao mapear, a tela mostra o mapa da rota, origem, destino, distância em km, tempo estimado, litros necessários e custo estimado de combustível.
+
+Abaixo do mapa há uma seção independente **Tempo e Velocidade**, preservada da versão anterior: distância em km, botão **Usar rota**, ida e volta, velocidades de 80/120/140 km/h, **CALCULAR**, **LIMPAR CAMPOS** e comparativo de tempo. Ela não altera os cálculos de combustível nem o mapa.
+
+Módulos removidos: Pedágios e Despesas, Resumo Financeiro, Histórico de Viagens e Painel da Viagem. Não há menu lateral, PDFs ou importação de despesas.
+
+## Serviços utilizados
+
+- **Leaflet + OpenStreetMap** para o mapa;
+- **Nominatim** para a busca de origem e destino;
+- **OSRM** para distância, duração e geometria da rota.
+
+Esses serviços são públicos, não exigem chave de API e funcionam em HTTPS, inclusive no GitHub Pages. Eles têm limites de uso e não oferecem SLA; por isso a aplicação exibe mensagens claras quando estão indisponíveis. Nenhum dado é enviado para servidores próprios.
 
 ## Dados e privacidade
 
-- Os dados ficam somente no **LocalStorage do navegador**, nas chaves `mpv.veiculo`, `mpv.despesas`, `mpv.historico`, `mpv.tripDashboard`, `mpv.tripActivities` e `mpv.tripCities`.
-- Nada é enviado para servidores próprios. A interface consulta apenas serviços públicos externos para mapa, geocodificação e rotas (OpenStreetMap, Nominatim e OSRM) e carrega Leaflet/jsPDF por CDN.
-- Não há senhas, tokens, chaves de API ou login.
+A única configuração salva é o preço do combustível e o consumo do veículo, no `LocalStorage` do navegador, na chave `mpv.combustivel`. Não há senhas, tokens ou chaves de API.
 
 ## Executar localmente
 
-Basta abrir o arquivo `index.html` no navegador.
-
-Se preferir servir por HTTP (recomendado para persistência estável do LocalStorage):
-
-Abra um terminal dentro da pasta do projeto e execute:
+Basta abrir `index.html` no navegador. Para persistência estável do `LocalStorage`, sirva por HTTP:
 
 ```powershell
 python -m http.server 8130 --bind 127.0.0.1
 ```
 
-Depois acesse `http://127.0.0.1:8130/index.html`.
-
-Não é necessário PHP, Node, banco de dados nem qualquer processo de build. Para usar mapa e PDF é preciso ter conexão com a internet na primeira carga desses recursos.
+Depois acesse `http://127.0.0.1:8130/index.html`. Não é necessário PHP, Node, banco de dados ou build.
 
 ## Publicar no GitHub Pages
 
-1. Crie um repositório no GitHub (o repositório deve ser criado por você; nenhum foi criado automaticamente).
-2. Envie para a branch principal os arquivos desta pasta: `index.html`, `css/`, `js/`, `README.md`, `.nojekyll` e `.gitignore`.
-3. Em **Settings → Pages**, escolha **Deploy from a branch**, a branch principal e a pasta **/ (root)**.
-4. Acesse `https://<usuario>.github.io/<nome-do-repositorio>/`.
+1. Envie para a branch principal os arquivos desta pasta: `index.html`, `css/`, `js/`, `README.md`, `.nojekyll` e `.gitignore`.
+2. Em **Settings → Pages**, escolha **Deploy from a branch**, a branch principal e a pasta **/ (root)**.
+3. Acesse `https://<usuario>.github.io/<nome-do-repositorio>/`.
 
-Todos os caminhos internos são relativos (`css/style.css`, `js/*.js`), portanto funcionam tanto na raiz de um domínio quanto em um subdiretório de projeto do GitHub Pages. O arquivo `.nojekyll` evita processamento Jekyll e é inofensivo quando não há pastas com `_`.
+Os caminhos internos são relativos, então funcionam tanto na raiz de um domínio quanto em um subdiretório do GitHub Pages. O arquivo `.nojekyll` evita processamento Jekyll.
 
 ## Estrutura
 
@@ -62,14 +62,4 @@ js/
   mapa.js
   combustivel.js
   velocidade.js
-  despesas.js
-  resumo.js
-  historico.js
-  tripDashboard.js
 ```
-
-## Limitações
-
-- Recursos externos (mapa, Nominatim, OSRM e jsPDF) exigem internet e estão sujeitos às políticas de uso desses serviços; se falharem, o restante do site continua funcionando e mensagens claras são exibidas.
-- Os dados são locais a cada navegador/dispositivo: não há sincronização entre máquinas.
-- PDFs são gerados no navegador; a primeira geração depende do carregamento do jsPDF pela CDN.
